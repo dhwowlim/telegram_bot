@@ -1,0 +1,45 @@
+import os
+from telegram import Update
+from telegram.ext import ApplicationBuilder, ContextTypes, CommandHandler
+from dotenv import load_dotenv
+from google import genai  # 최신 패키지로 변경
+from anthropic import Anthropic
+
+# 설정 로드
+load_dotenv()
+
+# Gemini 최신 클라이언트 설정
+gemini_client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# Claude 클라이언트 설정
+claude_client = Anthropic(api_key=os.getenv("CLAUDE_API_KEY"))
+
+# Gemini 답변 함수 (최신 방식)
+async def ask_gemini(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_text = " ".join(context.args)
+    if not user_text:
+        await update.message.reply_text("질문을 입력해주세요! 예: /gemini 안녕")
+        return
+
+    # 최신 generate_content 호출 방식
+    response = gemini_client.models.generate_content(
+        model="gemini-2.0-flash", # 최신 모델 사용 권장
+        contents=user_text
+    )
+    await update.message.reply_text(f"✨ Gemini: {response.text}")
+
+# Claude 답변 함수 (이전과 동일)
+async def ask_claude(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_text = " ".join(context.args)
+    if not user_text:
+        await update.message.reply_text("질문을 입력해주세요! 예: /claude 안녕")
+        return
+
+    message = claude_client.messages.create(
+        model="claude-3-5-sonnet-latest", # 클로드도 최신 모델로 업데이트 권장
+        max_tokens=1000,
+        messages=[{"role": "user", "content": user_text}]
+    )
+    await update.message.reply_text(f"💡 Claude: {message.content[0].text}")
+    except Exception as e:
+	await update.message.reply_text(f"Claude 에러 발생: {str(e)}")
+if __name__ == '
